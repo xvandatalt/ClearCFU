@@ -1,0 +1,92 @@
+name: Build ClearCFU TIPA
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install xcodegen and ldid
+        run: |
+          brew install xcodegen ldid
+
+      - name: Generate Xcode project
+        run: |
+          xcodegen generate
+
+      - name: Build RootHelper (arm64 iphoneos)
+        run: |
+          xcodebuild build \
+            -project ClearCFU.xcodeproj \
+            -scheme RootHelper \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Build ClearCFU App (arm64 iphoneos)
+        run: |
+          xcodebuild build \
+            -project ClearCFU.xcodeproj \
+            -scheme ClearCFU \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package and ldid-sign ClearCFU.tipa
+        run: |
+          set -euo pipefail
+          PRODUCTS_DIR="build/DerivedData/Build/Products/Release-iphoneos"
+          APP_SRC="$PRODUCTS_DIR/ClearCFU.app"
+          HELPER_SRC="$PRODUCTS_DIR/RootHelper"
+
+          if [ ! -d "$APP_SRC" ]; then
+            echo "Error: ClearCFU.app not found at $APP_SRC"
+            exit 1
+          fi
+          if [ ! -f "$HELPER_SRC" ]; then
+            echo "Error: RootHelper not found at $HELPER_SRC"
+            exit 1
+          fi
+
+          rm -rf build/Payload ClearCFU.tipa
+          mkdir -p build/Payload
+          cp -R "$APP_SRC" build/Payload/
+          cp "$HELPER_SRC" build/Payload/ClearCFU.app/RootHelper
+          chmod 755 build/Payload/ClearCFU.app/RootHelper
+          chmod 755 build/Payload/ClearCFU.app/ClearCFU
+
+          # Sign embedded RootHelper first, then main app binary with TrollStore entitlements
+          ldid -SRootHelper/entitlements.plist build/Payload/ClearCFU.app/RootHelper
+          ldid -SClearCFU/Resources/Entitlements.plist build/Payload/ClearCFU.app/ClearCFU
+
+          echo "=== Verified ClearCFU Entitlements ==="
+          ldid -e build/Payload/ClearCFU.app/ClearCFU
+          echo "=== Verified RootHelper Entitlements ==="
+          ldid -e build/Payload/ClearCFU.app/RootHelper
+
+          (cd build && zip -r -9 ../ClearCFU.tipa Payload)
+          ls -lh ClearCFU.tipa
+
+      - name: Upload ClearCFU.tipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClearCFU-tipa
+          path: ClearCFU.tipa

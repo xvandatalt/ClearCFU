@@ -1,0 +1,35 @@
+"section.pending_items" = "Settings Suggestions";
+"section.pending_footer" = "Swipe left on any item to remove it individually. Some items (like iCloud storage or unblocked OTA) may reappear after a reboot or server sync.";
+"section.quick_actions" = "Quick Actions";
+"section.system" = "Apply Changes";
+"section.system_footer" = "Restart Settings to refresh the list immediately, or Respring to clear a stuck red badge on the Settings app icon.";
+
+"item.untitled" = "Untitled Follow-Up";
+"badge.active" = "Badged";
+
+"status.loading" = "Scanning CoreFollowUp...";
+"status.no_items" = "No pending Settings suggestions found.";
+"status.cleared_count" = "Cleared %d suggestion(s).";
+"status.cleared_partial" = "Cleared %d item(s), %d failed. Try SQLite fallback.";
+"status.sqlite_cleared" = "SQLite items.db cleared (backup saved as items.db.bak).";
+"status.sqlite_failed" = "SQLite clear failed. Check Diagnostic Logs.";
+"status.ota_cleared" = "Software Update badge keys cleared.";
+"status.ota_failed" = "Failed to clear OTA badge keys. Check logs.";
+"status.settings_restarted" = "Restarted followupd & Settings.";
+
+"action.clear_all_xpc" = "Clear All Suggestions (XPC)";
+"action.clear_ota_badge" = "Clear Software Update Badge (1)";
+"action.force_sqlite" = "Force Clear SQLite Database (Fallback)";
+"action.restart_settings" = "Restart Settings & followupd";
+"action.respring" = "Respring";
+"action.confirm_clear" = "Clear Database";
+"action.done" = "Done";
+
+"alert.sqlite_title" = "Force Clear SQLite?";
+"alert.sqlite_message" = "This will back up items.db to items.db.bak, remove all rows from CoreFollowUp's SQLite database, and restart followupd.";
+"alert.respring_title" = "Respring Device?";
+"alert.respring_message" = "SpringBoard will briefly restart to refresh Home Screen icon badges.";
+
+"logs.title" = "Diagnostic Logs";
+"logs.empty" = "No diagnostic logs yet.";
+"logs.clear" = "Clear";

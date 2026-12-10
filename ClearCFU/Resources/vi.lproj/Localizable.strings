@@ -1,0 +1,35 @@
+"section.pending_items" = "Gợi ý trong Cài đặt";
+"section.pending_footer" = "Vuốt trái vào từng mục để xoá riêng. Một số gợi ý (như dung lượng iCloud hoặc OTA chưa chặn) có thể hiện lại sau khi khởi động lại hoặc đồng bộ.";
+"section.quick_actions" = "Thao tác nhanh";
+"section.system" = "Áp dụng thay đổi";
+"section.system_footer" = "Khởi động lại Cài đặt để làm mới danh sách ngay lập tức, hoặc Respring để xoá chấm đỏ bị kẹt trên biểu tượng Cài đặt.";
+
+"item.untitled" = "Gợi ý không tiêu đề";
+"badge.active" = "Đang báo";
+
+"status.loading" = "Đang quét CoreFollowUp...";
+"status.no_items" = "Không có gợi ý nào trong Cài đặt.";
+"status.cleared_count" = "Đã xoá %d gợi ý.";
+"status.cleared_partial" = "Đã xoá %d mục, %d mục lỗi. Hãy thử ép xoá SQLite.";
+"status.sqlite_cleared" = "Đã xoá items.db (bản sao lưu tại items.db.bak).";
+"status.sqlite_failed" = "Xoá SQLite thất bại. Xem Nhật ký chẩn đoán.";
+"status.ota_cleared" = "Đã xoá cờ badge Cập nhật phần mềm.";
+"status.ota_failed" = "Không thể xoá cờ badge OTA. Xem nhật ký.";
+"status.settings_restarted" = "Đã khởi động lại followupd & Cài đặt.";
+
+"action.clear_all_xpc" = "Xoá tất cả gợi ý (XPC)";
+"action.clear_ota_badge" = "Xoá badge Cập nhật phần mềm (1)";
+"action.force_sqlite" = "Ép xoá cơ sở dữ liệu SQLite (Fallback)";
+"action.restart_settings" = "Khởi động lại Cài đặt & followupd";
+"action.respring" = "Respring";
+"action.confirm_clear" = "Xoá dữ liệu";
+"action.done" = "Xong";
+
+"alert.sqlite_title" = "Ép xoá cơ sở dữ liệu SQLite?";
+"alert.sqlite_message" = "Thao tác này sẽ sao lưu items.db sang items.db.bak, xoá toàn bộ gợi ý trong CoreFollowUp và khởi động lại followupd.";
+"alert.respring_title" = "Respring thiết bị?";
+"alert.respring_message" = "SpringBoard sẽ khởi động lại nhanh để làm mới chấm đỏ trên màn hình chính.";
+
+"logs.title" = "Nhật ký chẩn đoán";
+"logs.empty" = "Chưa có nhật ký.";
+"logs.clear" = "Xoá";

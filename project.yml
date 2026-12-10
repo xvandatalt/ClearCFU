@@ -1,0 +1,56 @@
+name: ClearCFU
+options:
+  bundleIdPrefix: com.xvandatalt
+  deploymentTarget:
+    iOS: "14.0"
+  developmentLanguage: en
+  knownRegions:
+    - en
+    - vi
+
+targets:
+  RootHelper:
+    type: tool
+    platform: iOS
+    sources:
+      - path: RootHelper/main.m
+    settings:
+      base:
+        PRODUCT_NAME: RootHelper
+        ARCHS: arm64
+        ONLY_ACTIVE_ARCH: NO
+        SDKROOT: iphoneos
+        IPHONEOS_DEPLOYMENT_TARGET: "14.0"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        ENABLE_BITCODE: NO
+        CLANG_ENABLE_OBJC_ARC: YES
+
+  ClearCFU:
+    type: application
+    platform: iOS
+    sources:
+      - path: ClearCFU
+        excludes:
+          - "Resources/Entitlements.plist"
+          - "Resources/Info.plist"
+    dependencies:
+      - sdk: libsqlite3.tbd
+    settings:
+      base:
+        PRODUCT_NAME: ClearCFU
+        PRODUCT_BUNDLE_IDENTIFIER: com.xvandatalt.clearcfu
+        INFOPLIST_FILE: ClearCFU/Resources/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: ClearCFU/Bridge/ClearCFU-Bridging-Header.h
+        SWIFT_VERSION: "5.0"
+        ARCHS: arm64
+        ONLY_ACTIVE_ARCH: NO
+        SDKROOT: iphoneos
+        IPHONEOS_DEPLOYMENT_TARGET: "14.0"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        ENABLE_BITCODE: NO
+        CLANG_ENABLE_OBJC_ARC: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
