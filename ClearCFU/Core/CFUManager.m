@@ -1,7 +1,7 @@
 #import "CFUManager.h"
 #import <dlfcn.h>
 
-@interface FLFollowUpControllerPrivate : NSObject
+@protocol FLFollowUpControllerPrivate <NSObject>
 - (instancetype)initWithClientIdentifier:(nullable NSString *)clientIdentifier;
 - (nullable NSArray *)pendingFollowUpItems:(NSError * _Nullable * _Nullable)error;
 - (BOOL)clearPendingFollowUpItems:(NSError * _Nullable * _Nullable)error;
@@ -9,7 +9,7 @@
                                                  error:(NSError * _Nullable * _Nullable)error;
 @end
 
-@interface FLTopLevelViewModelPrivate : NSObject
+@protocol FLTopLevelViewModelPrivate <NSObject>
 - (instancetype)initWithIdentifier:(NSString *)identifier;
 - (nullable NSArray *)allPendingItems;
 @end
@@ -162,12 +162,12 @@
         @try {
             id vm = [vmClass alloc];
             if ([vm respondsToSelector:@selector(initWithIdentifier:)]) {
-                vm = [(FLTopLevelViewModelPrivate *)vm initWithIdentifier:@"com.apple.Preferences"];
+                vm = [(id<FLTopLevelViewModelPrivate>)vm initWithIdentifier:@"com.apple.Preferences"];
             } else {
                 vm = [vm init];
             }
             if ([vm respondsToSelector:@selector(allPendingItems)]) {
-                NSArray *items = [(FLTopLevelViewModelPrivate *)vm allPendingItems];
+                NSArray *items = [(id<FLTopLevelViewModelPrivate>)vm allPendingItems];
                 if ([items isKindOfClass:[NSArray class]]) {
                     collectRawItems(items, @"FLTopLevelViewModel.allPendingItems");
                 }
@@ -183,10 +183,10 @@
     Class ctrlClass = NSClassFromString(@"FLFollowUpController");
     if (ctrlClass) {
         @try {
-            id ctrl = [(FLFollowUpControllerPrivate *)[ctrlClass alloc] initWithClientIdentifier:nil];
+            id ctrl = [(id<FLFollowUpControllerPrivate>)[ctrlClass alloc] initWithClientIdentifier:nil];
             if ([ctrl respondsToSelector:@selector(pendingFollowUpItems:)]) {
                 NSError *err = nil;
-                NSArray *items = [(FLFollowUpControllerPrivate *)ctrl pendingFollowUpItems:&err];
+                NSArray *items = [(id<FLFollowUpControllerPrivate>)ctrl pendingFollowUpItems:&err];
                 if (err) {
                     [self appendLog:@"FLFollowUpController(nil) error: %@ (code %ld)", err.localizedDescription, (long)err.code];
                 } else if ([items isKindOfClass:[NSArray class]]) {
@@ -219,16 +219,16 @@
     }
 
     NSString *clientID = item.clientIdentifier.length > 0 ? item.clientIdentifier : nil;
-    id ctrl = [(FLFollowUpControllerPrivate *)[ctrlClass alloc] initWithClientIdentifier:clientID];
+    id ctrl = [(id<FLFollowUpControllerPrivate>)[ctrlClass alloc] initWithClientIdentifier:clientID];
     NSError *xpcErr = nil;
     BOOL ok = NO;
 
     if (item.uniqueIdentifier.length > 0 &&
         [ctrl respondsToSelector:@selector(clearPendingFollowUpItemsWithUniqueIdentifiers:error:)]) {
-        ok = [(FLFollowUpControllerPrivate *)ctrl clearPendingFollowUpItemsWithUniqueIdentifiers:@[item.uniqueIdentifier]
+        ok = [(id<FLFollowUpControllerPrivate>)ctrl clearPendingFollowUpItemsWithUniqueIdentifiers:@[item.uniqueIdentifier]
                                                                                            error:&xpcErr];
     } else if ([ctrl respondsToSelector:@selector(clearPendingFollowUpItems:)]) {
-        ok = [(FLFollowUpControllerPrivate *)ctrl clearPendingFollowUpItems:&xpcErr];
+        ok = [(id<FLFollowUpControllerPrivate>)ctrl clearPendingFollowUpItems:&xpcErr];
     }
 
     if (ok) {
@@ -267,14 +267,14 @@
     for (NSString *clientKey in byClient) {
         NSArray<NSString *> *uids = byClient[clientKey];
         NSString *clientID = clientKey.length > 0 ? clientKey : nil;
-        id ctrl = [(FLFollowUpControllerPrivate *)[ctrlClass alloc] initWithClientIdentifier:clientID];
+        id ctrl = [(id<FLFollowUpControllerPrivate>)[ctrlClass alloc] initWithClientIdentifier:clientID];
         NSError *err = nil;
         BOOL ok = NO;
 
         if (uids.count > 0 && [ctrl respondsToSelector:@selector(clearPendingFollowUpItemsWithUniqueIdentifiers:error:)]) {
-            ok = [(FLFollowUpControllerPrivate *)ctrl clearPendingFollowUpItemsWithUniqueIdentifiers:uids error:&err];
+            ok = [(id<FLFollowUpControllerPrivate>)ctrl clearPendingFollowUpItemsWithUniqueIdentifiers:uids error:&err];
         } else if ([ctrl respondsToSelector:@selector(clearPendingFollowUpItems:)]) {
-            ok = [(FLFollowUpControllerPrivate *)ctrl clearPendingFollowUpItems:&err];
+            ok = [(id<FLFollowUpControllerPrivate>)ctrl clearPendingFollowUpItems:&err];
         }
 
         if (ok) {

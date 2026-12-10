@@ -94,7 +94,7 @@ final class CFUViewModel: ObservableObject {
 
             // 2. Secondary: SQLite read-only scan to catch anything XPC hid
             var sqlLog: NSString? = nil
-            let sqlModels = CFUSQLiteCleaner.readItemsWithLog(&sqlLog)
+            let sqlModels = CFUSQLiteCleaner.readItems(withLog: &sqlLog)
             if let sqlLog = sqlLog {
                 self.appendLog(sqlLog as String)
             }
@@ -123,10 +123,10 @@ final class CFUViewModel: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async {
             var cleared = 0
             for item in targets {
-                var err: NSError? = nil
-                if self.manager.clear(item.raw, error: &err) {
+                do {
+                    try self.manager.clearItem(item.raw)
                     cleared += 1
-                } else {
+                } catch {
                     // Fallback to direct SQLite row removal for stubborn items
                     var sqlLog: NSString? = nil
                     if CFUSQLiteCleaner.deleteItem(withUniqueIdentifier: item.uniqueIdentifier, log: &sqlLog) {
@@ -142,7 +142,7 @@ final class CFUViewModel: ObservableObject {
             self.syncManagerLogs()
 
             DispatchQueue.main.async {
-                self.statusBanner = String(format: NSLocalizedString("status.cleared_count", comment: ""), cleared)
+                self.statusBanner = String(format: NSLocalizedString("status.cleared_count", comment: ""), Int32(cleared))
                 self.refresh()
             }
         }
@@ -160,9 +160,9 @@ final class CFUViewModel: ObservableObject {
 
             DispatchQueue.main.async {
                 if failed == 0 {
-                    self.statusBanner = String(format: NSLocalizedString("status.cleared_count", comment: ""), cleared)
+                    self.statusBanner = String(format: NSLocalizedString("status.cleared_count", comment: ""), Int32(cleared))
                 } else {
-                    self.statusBanner = String(format: NSLocalizedString("status.cleared_partial", comment: ""), cleared, failed)
+                    self.statusBanner = String(format: NSLocalizedString("status.cleared_partial", comment: ""), Int32(cleared), Int32(failed))
                 }
                 self.refresh()
             }
