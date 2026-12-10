@@ -5,10 +5,20 @@ on:
     branches: [ main ]
     tags: [ "v*" ]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "GitHub macOS runner image"
+        required: false
+        default: "macos-15-intel"
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-15
+          - macos-14
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
 
     steps:
       - name: Checkout repository
