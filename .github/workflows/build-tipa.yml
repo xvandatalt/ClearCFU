@@ -24,9 +24,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install xcodegen and ldid
+      - name: Install prebuilt xcodegen and ldid (no Homebrew)
         run: |
-          brew install xcodegen ldid
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tools"
+
+          # Download prebuilt XcodeGen universal binary
+          curl -fsSL "https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip" -o "$RUNNER_TEMP/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          XCODEGEN_BIN=$(find "$RUNNER_TEMP/xcodegen" -type f -name xcodegen | head -n 1)
+          chmod +x "$XCODEGEN_BIN"
+          echo "$(dirname "$XCODEGEN_BIN")" >> "$GITHUB_PATH"
+
+          # Download prebuilt Procursus ldid matching runner architecture
+          ARCH=$(uname -m)
+          curl -fsSL "https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macosx_${ARCH}" -o "$RUNNER_TEMP/tools/ldid"
+          chmod +x "$RUNNER_TEMP/tools/ldid"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+
+          "$XCODEGEN_BIN" --version
+          "$RUNNER_TEMP/tools/ldid" 2>&1 | head -n 2 || true
 
       - name: Generate Xcode project
         run: |
