@@ -42,6 +42,7 @@ targets:
         PRODUCT_NAME: ClearCFU
         PRODUCT_BUNDLE_IDENTIFIER: com.xvandatalt.clearcfu
         INFOPLIST_FILE: ClearCFU/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_OBJC_BRIDGING_HEADER: ClearCFU/Bridge/ClearCFU-Bridging-Header.h
         SWIFT_VERSION: "5.0"
         ARCHS: arm64
